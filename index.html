@@ -1,0 +1,1224 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Risk Calculator Pro — Trading Course</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d0f12;--bg2:#13161c;--bg3:#1a1e27;--bg4:#222838;
+  --border:#2a2f3e;--border2:#363c52;
+  --gold:#f5a623;--gold2:#ffca6b;--gold-dim:#8a5c10;
+  --green:#00d97e;--green-dim:#004d2a;--green-bg:#001a0d;
+  --red:#ff4757;--red-dim:#7a1520;--red-bg:#1a0008;
+  --blue:#3b82f6;--blue-dim:#1e3a7a;--blue-bg:#0a1628;
+  --text:#e8eaf0;--muted:#6b7394;--faint:#3a3f55;
+  --mono:'JetBrains Mono',monospace;--sans:'DM Sans',sans-serif;
+  --r:8px;--r2:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--sans)}
+body{min-height:100vh;overflow-x:hidden}
+
+/* ── scrollbar ── */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+/* ── header ── */
+.header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-dot{width:8px;height:8px;background:var(--gold);border-radius:50%;box-shadow:0 0 8px var(--gold)}
+.logo-text{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--gold);letter-spacing:.08em}
+.logo-sub{font-size:11px;color:var(--muted);font-family:var(--sans)}
+.header-right{display:flex;align-items:center;gap:16px;font-size:12px;font-family:var(--mono)}
+.live-dot{width:6px;height:6px;background:var(--green);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* ── nav tabs ── */
+.nav{display:flex;background:var(--bg2);border-bottom:1px solid var(--border);padding:0 24px;gap:2px;overflow-x:auto}
+.nav::-webkit-scrollbar{height:0}
+.ntab{padding:14px 18px;font-size:12px;font-family:var(--mono);font-weight:500;color:var(--muted);cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;white-space:nowrap;letter-spacing:.04em;transition:all .15s}
+.ntab:hover{color:var(--text)}
+.ntab.active{color:var(--gold);border-bottom-color:var(--gold)}
+
+/* ── layout ── */
+.page{display:none;padding:24px;max-width:1100px;margin:0 auto;animation:fadeIn .2s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+
+/* ── cards ── */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:20px}
+.card-title{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:16px}
+.card.gold-accent{border-color:var(--gold-dim)}
+.card.green-accent{border-color:#004d2a}
+.card.red-accent{border-color:var(--red-dim)}
+
+/* ── stat cards ── */
+.stat-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;transition:border-color .2s}
+.stat-card:hover{border-color:var(--border2)}
+.stat-label{font-size:10px;color:var(--muted);font-family:var(--mono);letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+.stat-value{font-family:var(--mono);font-size:22px;font-weight:600;line-height:1;color:var(--text)}
+.stat-sub{font-size:11px;color:var(--muted);margin-top:4px;font-family:var(--mono)}
+.stat-card.gold .stat-value{color:var(--gold)}
+.stat-card.green .stat-value{color:var(--green)}
+.stat-card.red .stat-value{color:var(--red)}
+.stat-card.blue .stat-value{color:var(--blue)}
+
+/* ── inputs ── */
+.field{margin-bottom:14px}
+.field label{display:block;font-size:11px;color:var(--muted);font-family:var(--mono);letter-spacing:.05em;margin-bottom:6px}
+.field input[type=range]{width:100%;accent-color:var(--gold);height:4px;cursor:pointer;background:var(--bg4);border-radius:2px;-webkit-appearance:none;appearance:none}
+.field input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;background:var(--gold);border-radius:50%;cursor:pointer;box-shadow:0 0 6px rgba(245,166,35,.4)}
+.field input[type=number],.field input[type=text],.field select{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);color:var(--text);font-family:var(--mono);font-size:13px;padding:8px 12px;outline:none;transition:border-color .15s}
+.field input[type=number]:focus,.field input[type=text]:focus,.field select:focus{border-color:var(--gold)}
+.field select option{background:var(--bg3)}
+.field-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.field-val{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--gold)}
+
+/* ── formula box ── */
+.formula{background:var(--bg);border:1px solid var(--faint);border-radius:var(--r);padding:12px 16px;font-family:var(--mono);font-size:12px;color:var(--muted);line-height:2;margin-top:12px}
+.formula .step{color:var(--text)}
+.formula .result{color:var(--green);font-weight:600;font-size:13px}
+
+/* ── result rows ── */
+.rrow{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px}
+.rrow:last-child{border:none}
+.rrow .rl{color:var(--muted);font-family:var(--sans)}
+.rrow .rv{font-family:var(--mono);font-weight:600;color:var(--text)}
+.rrow .rv.g{color:var(--green)}
+.rrow .rv.r{color:var(--red)}
+.rrow .rv.a{color:var(--gold)}
+.rrow .rv.b{color:var(--blue)}
+
+/* ── badge ── */
+.badge{display:inline-block;font-family:var(--mono);font-size:10px;font-weight:600;padding:3px 8px;border-radius:20px;letter-spacing:.05em}
+.badge.g{background:var(--green-bg);color:var(--green);border:1px solid var(--green-dim)}
+.badge.r{background:var(--red-bg);color:var(--red);border:1px solid var(--red-dim)}
+.badge.a{background:#1a1000;color:var(--gold);border:1px solid var(--gold-dim)}
+.badge.b{background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-dim)}
+
+/* ── section heading ── */
+.sh{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:24px 0 12px;display:flex;align-items:center;gap:8px}
+.sh::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* ── table ── */
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th{text-align:left;color:var(--muted);font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:8px 12px;border-bottom:1px solid var(--border);font-weight:500}
+.tbl td{padding:9px 12px;border-bottom:1px solid var(--border);font-family:var(--mono);color:var(--text)}
+.tbl tr:last-child td{border:none}
+.tbl tr:hover td{background:var(--bg3)}
+.tbl td.g{color:var(--green)}
+.tbl td.r{color:var(--red)}
+.tbl td.a{color:var(--gold)}
+
+/* ── progress bar ── */
+.pbar{height:6px;background:var(--bg4);border-radius:3px;overflow:hidden;margin-top:6px}
+.pbar-fill{height:100%;border-radius:3px;transition:width .5s ease}
+
+/* ── canvas ── */
+canvas{display:block;width:100%!important}
+
+/* ── button ── */
+.btn{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.06em;padding:8px 16px;border-radius:var(--r);cursor:pointer;transition:all .15s;border:none}
+.btn-gold{background:var(--gold);color:#000}
+.btn-gold:hover{background:var(--gold2)}
+.btn-outline{background:none;border:1px solid var(--border2);color:var(--muted)}
+.btn-outline:hover{border-color:var(--gold);color:var(--gold)}
+
+/* ── tooltip ── */
+.tip{position:relative;display:inline-block}
+.tip .tiptext{visibility:hidden;background:var(--bg4);color:var(--text);font-family:var(--sans);font-size:12px;padding:6px 10px;border-radius:6px;position:absolute;z-index:200;bottom:125%;left:50%;transform:translateX(-50%);width:220px;line-height:1.5;border:1px solid var(--border2)}
+.tip:hover .tiptext{visibility:visible}
+
+/* ── checklist ── */
+.chk-item{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;cursor:pointer;transition:opacity .15s}
+.chk-item:last-child{border:none}
+.chk-item:hover{opacity:.8}
+.chk-box{width:16px;height:16px;border:1.5px solid var(--border2);border-radius:4px;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.chk-box.done{background:var(--green);border-color:var(--green)}
+.chk-tick{display:none;width:9px;height:9px}
+.chk-box.done .chk-tick{display:block}
+.chk-text{color:var(--muted);line-height:1.5;font-family:var(--sans);font-size:13px}
+.chk-text.done{color:var(--text)}
+
+/* ── equity legend ── */
+.legend{display:flex;gap:16px;font-size:11px;font-family:var(--mono);margin-bottom:8px}
+.legend-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:4px}
+
+/* ── global settings bar ── */
+.settings-bar{background:var(--bg3);border-bottom:1px solid var(--border);padding:8px 24px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;position:sticky;top:56px;z-index:99}
+.sb-group{display:flex;align-items:center;gap:8px;font-size:11px;font-family:var(--mono)}
+.sb-label{color:var(--muted);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.cur-toggle{display:flex;border:1px solid var(--border2);border-radius:6px;overflow:hidden}
+.cur-btn{padding:4px 12px;font-family:var(--mono);font-size:11px;font-weight:600;cursor:pointer;border:none;background:none;color:var(--muted);transition:all .15s;letter-spacing:.04em}
+.cur-btn.active{background:var(--gold);color:#000}
+.cur-btn:not(.active):hover{background:var(--bg4);color:var(--text)}
+.lev-select{background:var(--bg3);border:1px solid var(--border2);border-radius:6px;color:var(--gold);font-family:var(--mono);font-size:11px;font-weight:600;padding:4px 10px;outline:none;cursor:pointer;transition:border-color .15s}
+.lev-select:focus{border-color:var(--gold)}
+.lev-select option{background:var(--bg3);color:var(--text)}
+.usd-rate-field{display:none;align-items:center;gap:6px}
+.usd-rate-field.show{display:flex}
+.usd-rate-field input{width:70px;background:var(--bg3);border:1px solid var(--border2);border-radius:6px;color:var(--gold);font-family:var(--mono);font-size:11px;font-weight:600;padding:4px 8px;outline:none;text-align:center;transition:border-color .15s}
+.usd-rate-field input:focus{border-color:var(--gold)}
+.lev-info{font-size:10px;color:var(--muted);font-family:var(--mono);background:var(--bg4);padding:3px 9px;border-radius:20px;white-space:nowrap}
+.lev-info span{color:var(--gold)}
+/* ── responsive ── */
+@media(max-width:720px){
+  .grid2,.grid3,.grid4{grid-template-columns:1fr}
+  .page{padding:16px}
+  .nav{padding:0 12px}
+  .header{padding:0 16px}
+  .settings-bar{padding:8px 12px;top:48px;gap:12px}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">
+    <div class="logo-dot"></div>
+    <div>
+      <div class="logo-text">RISK CALCULATOR PRO</div>
+      <div class="logo-sub">Trading Course — Student Edition</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="live-dot"></div>
+    <div class="cur-toggle">
+      <button class="cur-btn active" id="btn-inr" onclick="setCurrency('INR')">₹ INR</button>
+      <button class="cur-btn" id="btn-usd" onclick="setCurrency('USD')">$ USD</button>
+    </div>
+  </div>
+</div>
+
+<div class="settings-bar">
+  <div class="sb-group">
+    <span class="sb-label">Leverage</span>
+    <select class="lev-select" id="g-lev" onchange="setLeverage(this.value)">
+      <option value="1">1 : 1 — No leverage</option>
+      <option value="2">1 : 2</option>
+      <option value="5">1 : 5</option>
+      <option value="10">1 : 10</option>
+      <option value="20">1 : 20</option>
+      <option value="25">1 : 25</option>
+      <option value="30">1 : 30</option>
+      <option value="50">1 : 50</option>
+      <option value="100" selected>1 : 100</option>
+      <option value="200">1 : 200</option>
+      <option value="300">1 : 300</option>
+      <option value="400">1 : 400</option>
+      <option value="500">1 : 500 (SEBI limit India)</option>
+      <option value="1000">1 : 1000</option>
+      <option value="2000">1 : 2000 (max offshore)</option>
+    </select>
+    <span class="lev-info" id="lev-info">Margin: <span>1%</span> of position</span>
+  </div>
+  <div class="sb-group">
+    <span class="sb-label">USD/INR</span>
+    <div class="usd-rate-field show" id="usd-rate-wrap">
+      <input type="number" id="g-usd" value="84" min="70" max="100" step="0.5" oninput="setUsdRate(this.value)">
+      <span style="color:var(--muted);font-size:11px">per $1</span>
+    </div>
+    <span style="color:var(--muted);font-size:10px;font-family:var(--mono)" id="cur-mode-label">all values in ₹</span>
+  </div>
+  <div class="sb-group" style="margin-left:auto">
+    <span class="lev-info" id="margin-req-label">Margin for 1 std lot: <span id="margin-1lot">—</span></span>
+  </div>
+
+</div>
+
+<div class="nav">
+  <button class="ntab active" onclick="showPage('pos',this)">01 · Position size</button>
+  <button class="ntab" onclick="showPage('rr',this)">02 · RR analyser</button>
+  <button class="ntab" onclick="showPage('dashboard',this)">03 · Risk dashboard</button>
+  <button class="ntab" onclick="showPage('equity',this)">04 · Equity simulator</button>
+  <button class="ntab" onclick="showPage('dd',this)">05 · Drawdown</button>
+  <button class="ntab" onclick="showPage('prop',this)">06 · Prop firm</button>
+  <button class="ntab" onclick="showPage('checklist',this)">07 · Pre-session</button>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     PAGE 1 — POSITION SIZE CALCULATOR
+════════════════════════════════════════════════════════════ -->
+<div id="pos" class="page active">
+  <div class="grid2">
+    <div>
+      <div class="card gold-accent" style="margin-bottom:16px">
+        <div class="card-title">Account parameters</div>
+        <div class="field">
+          <div class="field-row"><label>Account size (₹)</label><span class="field-val" id="p-acc-v">₹50,000</span></div>
+          <input type="range" min="5000" max="1000000" step="1000" value="50000" id="p-acc" oninput="calcPos()">
+        </div>
+        <div class="field">
+          <div class="field-row"><label>Risk per trade (%)</label><span class="field-val" id="p-rp-v">1.0%</span></div>
+          <input type="range" min="0.25" max="5" step="0.25" value="1" id="p-rp" oninput="calcPos()">
+        </div>
+        <div class="field">
+          <label>Instrument type</label>
+          <select id="p-inst" onchange="calcPos()">
+            <option value="forex">Forex (EUR/USD, GBP/USD, etc.)</option>
+            <option value="gold">Gold (XAU/USD)</option>
+            <option value="btc">BTC / Crypto</option>
+            <option value="indices">Indices (NAS100, US30)</option>
+            <option value="custom">Custom (manual pip value)</option>
+          </select>
+        </div>
+        <div class="field">
+          <div class="field-row"><label>Stop loss (pips / points)</label><span class="field-val" id="p-sl-v">20 pips</span></div>
+          <input type="range" min="2" max="200" step="1" value="20" id="p-sl" oninput="calcPos()">
+        </div>
+        <div class="field" id="p-pv-field">
+          <div class="field-row"><label>Pip value per std lot (₹)</label><span class="field-val" id="p-pv-v">₹850</span></div>
+          <input type="range" min="50" max="5000" step="50" value="850" id="p-pv" oninput="calcPos()">
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-title">Target levels</div>
+        <div class="field">
+          <div class="field-row"><label>Take profit (pips)</label><span class="field-val" id="p-tp-v">40 pips</span></div>
+          <input type="range" min="5" max="500" step="5" value="40" id="p-tp" oninput="calcPos()">
+        </div>
+        <div class="field">
+          <div class="field-row"><label>RR ratio target</label><span class="field-val" id="p-rr-v">1 : 2.0</span></div>
+          <input type="range" min="0.5" max="6" step="0.5" value="2" id="p-rr-t" oninput="calcPos()">
+        </div>
+      </div>
+
+      <div class="card" style="border-color:var(--gold-dim)">
+        <div class="card-title">Leverage settings</div>
+        <div class="field" style="margin-bottom:12px">
+          <label style="margin-bottom:8px">Quick select</label>
+          <div style="display:flex;flex-wrap:wrap;gap:5px" id="lev-presets"></div>
+        </div>
+        <div class="field">
+          <div class="field-row"><label>Custom (1× to 2000×)</label><span class="field-val" id="p-lev-v">100×</span></div>
+          <input type="range" min="1" max="2000" step="1" value="100" id="p-lev" oninput="calcPos()">
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <div class="field-row"><label>Notional per std lot (USD)</label><span class="field-val" id="p-nv-v">$100,000</span></div>
+          <input type="range" min="1000" max="500000" step="1000" value="100000" id="p-nv" oninput="calcPos()">
+        </div>
+        <div style="margin-top:12px;padding:12px;background:var(--bg);border-radius:var(--r);border:1px solid var(--border)">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <span style="font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase">Risk level</span>
+            <span id="lev-badge" class="badge a">MODERATE</span>
+          </div>
+          <div style="font-size:12px;color:var(--muted);line-height:1.6" id="lev-warn-text">—</div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-title">Position size results</div>
+        <div class="grid2" style="margin-bottom:14px">
+          <div class="stat-card gold"><div class="stat-label">Lot size</div><div class="stat-value" id="p-lot">0.06</div><div class="stat-sub" id="p-lot-sub">standard lots</div></div>
+          <div class="stat-card red"><div class="stat-label">Max risk</div><div class="stat-value" id="p-mrisk">₹500</div><div class="stat-sub">on this trade</div></div>
+          <div class="stat-card green"><div class="stat-label">Potential profit</div><div class="stat-value" id="p-profit">₹1,000</div><div class="stat-sub" id="p-tp-sub">at TP</div></div>
+          <div class="stat-card blue"><div class="stat-label">RR achieved</div><div class="stat-value" id="p-rr-res">1 : 2.0</div><div class="stat-sub" id="p-rr-badge"></div></div>
+        </div>
+        <div class="rrow"><span class="rl">Risk in pips × lot</span><span class="rv a" id="p-rpip">—</span></div>
+        <div class="rrow"><span class="rl">Value per pip</span><span class="rv" id="p-vpip">—</span></div>
+        <div class="rrow"><span class="rl">Micro lots (0.01)</span><span class="rv" id="p-micro">—</span></div>
+        <div class="rrow"><span class="rl">Mini lots (0.10)</span><span class="rv" id="p-mini">—</span></div>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-title">Leverage &amp; margin breakdown</div>
+        <div class="grid2" style="margin-bottom:14px">
+          <div class="stat-card gold"><div class="stat-label">Leverage active</div><div class="stat-value" id="p-lev-disp">1 : 100</div><div class="stat-sub">broker setting</div></div>
+          <div class="stat-card blue"><div class="stat-label">Margin required</div><div class="stat-value" id="p-margin">—</div><div class="stat-sub" id="p-margin-pct">—</div></div>
+          <div class="stat-card"><div class="stat-label">Max lot @ full margin</div><div class="stat-value" id="p-maxlot">—</div><div class="stat-sub">using 100% of account</div></div>
+          <div class="stat-card"><div class="stat-label">Max lot @ 10% margin</div><div class="stat-value" id="p-maxlot10">—</div><div class="stat-sub">safe margin usage</div></div>
+        </div>
+        <div class="rrow"><span class="rl">Contract value (1 std lot)</span><span class="rv b" id="p-contract">—</span></div>
+        <div class="rrow"><span class="rl">Margin per lot</span><span class="rv b" id="p-mpl">—</span></div>
+        <div class="rrow"><span class="rl">Margin for your lot size</span><span class="rv a" id="p-mymargin">—</span></div>
+        <div class="rrow"><span class="rl">Free margin remaining</span><span class="rv" id="p-freemargin">—</span></div>
+        <div class="rrow"><span class="rl">Margin usage %</span><span class="rv" id="p-margpct">—</span></div>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-title">Formula breakdown</div>
+        <div class="formula">
+          <div>Max risk = Account × Risk%</div>
+          <div class="step" id="p-f1">= ₹50,000 × 1% = <strong>₹500</strong></div>
+          <div style="margin-top:8px">Lot size = Max risk ÷ (SL pips × Pip value)</div>
+          <div class="step" id="p-f2">= ₹500 ÷ (20 × ₹850) = <span class="result" id="p-f2r">0.03 lots</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Risk at different lot sizes</div>
+        <div id="p-scenarios" class="tbl-wrap"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     PAGE 2 — RR ANALYSER
+════════════════════════════════════════════════════════════ -->
+<div id="rr" class="page">
+  <div class="grid2" style="margin-bottom:16px">
+    <div class="card gold-accent">
+      <div class="card-title">System parameters</div>
+      <div class="field">
+        <div class="field-row"><label>Win rate (%)</label><span class="field-val" id="r-wr-v">45%</span></div>
+        <input type="range" min="20" max="80" step="5" value="45" id="r-wr" oninput="calcRR()">
+      </div>
+      <div class="field">
+        <div class="field-row"><label>RR ratio (1 : X)</label><span class="field-val" id="r-rr-v">1 : 2.0</span></div>
+        <input type="range" min="0.5" max="6" step="0.5" value="2" id="r-rr" oninput="calcRR()">
+      </div>
+      <div class="field">
+        <div class="field-row"><label>Risk per trade (₹)</label><span class="field-val" id="r-rpt-v">₹500</span></div>
+        <input type="range" min="100" max="10000" step="100" value="500" id="r-rpt" oninput="calcRR()">
+      </div>
+      <div class="field">
+        <div class="field-row"><label>Trades per week</label><span class="field-val" id="r-tpw-v">5 trades</span></div>
+        <input type="range" min="1" max="25" step="1" value="5" id="r-tpw" oninput="calcRR()">
+      </div>
+    </div>
+    <div>
+      <div class="grid2" style="margin-bottom:12px">
+        <div class="stat-card" id="r-ev-card"><div class="stat-label">Expected value / trade</div><div class="stat-value" id="r-ev">₹0</div><div class="stat-sub" id="r-ev-sub">—</div></div>
+        <div class="stat-card"><div class="stat-label">Break-even win rate</div><div class="stat-value a" id="r-be">33.3%</div><div class="stat-sub" id="r-be-sub">—</div></div>
+        <div class="stat-card"><div class="stat-label">Weekly expectancy</div><div class="stat-value" id="r-wkly">₹0</div><div class="stat-sub">at current pace</div></div>
+        <div class="stat-card"><div class="stat-label">Monthly expectancy</div><div class="stat-value" id="r-mthly">₹0</div><div class="stat-sub">~20 trading days</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">System assessment</div>
+        <div id="r-assessment"></div>
+      </div>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">Break-even win rate at each RR</div>
+      <canvas id="c-be" height="180"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-title">Expected value matrix — win rate vs RR</div>
+      <div id="r-matrix" style="overflow-x:auto"></div>
+    </div>
+  </div>
+  <div class="sh">Optimal combinations for profitability</div>
+  <div class="card">
+    <table class="tbl" id="r-combos"></table>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     PAGE 3 — ACCOUNT RISK DASHBOARD
+════════════════════════════════════════════════════════════ -->
+<div id="dashboard" class="page">
+  <div class="grid2" style="margin-bottom:16px">
+    <div class="card gold-accent">
+      <div class="card-title">Session configuration</div>
+      <div class="field">
+        <div class="field-row"><label>Account balance (₹)</label><span class="field-val" id="d-acc-v">₹50,000</span></div>
+        <input type="range" min="5000" max="1000000" step="1000" value="50000" id="d-acc" oninput="calcDash()">
+      </div>
+      <div class="field">
+        <div class="field-row"><label>Daily loss limit (%)</label><span class="field-val" id="d-dll-v">3.0%</span></div>
+        <input type="range" min="1" max="10" step="0.5" value="3" id="d-dll" oninput="calcDash()">
+      </div>
+      <div class="field">
+        <div class="field-row"><label>Max trades per day</label><span class="field-val" id="d-mxt-v">5 trades</span></div>
+        <input type="range" min="1" max="20" step="1" value="5" id="d-mxt" oninput="calcDash()">
+      </div>
+      <div class="field">
+        <div class="field-row"><label>Risk per trade (%)</label><span class="field-val" id="d-rp-v">1.0%</span></div>
+        <input type="range" min="0.25" max="5" step="0.25" value="1" id="d-rp" oninput="calcDash()">
+      </div>
+      <div class="field">
+        <div class="field-row"><label>Max drawdown allowed (%)</label><span class="field-val" id="d-mdd-v">10.0%</span></div>
+        <input type="range" min="5" max="30" step="1" value="10" id="d-mdd" oninput="calcDash()">
+      </div>
+    </div>
+    <div>
+      <div class="grid2" style="margin-bottom:12px">
+        <div class="stat-card gold"><div class="stat-label">Daily loss limit (₹)</div><div class="stat-value" id="d-dll-inr">₹1,500</div><div class="stat-sub">stop session at this</div></div>
+        <div class="stat-card red"><div class="stat-label">Risk per trade (₹)</div><div class="stat-value" id="d-rpt-inr">₹500</div><div class="stat-sub">per position</div></div>
+        <div class="stat-card"><div class="stat-label">Max trades to DLL</div><div class="stat-value" id="d-trades-dll">3</div><div class="stat-sub">consecutive losses</div></div>
+        <div class="stat-card blue"><div class="stat-label">Max drawdown (₹)</div><div class="stat-value" id="d-mdd-inr">₹5,000</div><div class="stat-sub">account floor</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">10-consecutive-loss impact</div>
+        <canvas id="c-loss-streak" height="150"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="sh">Risk ladder — losses needed to breach each threshold</div>
+  <div class="card">
+    <table class="tbl" id="d-ladder"></table>
+  </div>
+  <div class="sh">Correlation: risk % vs account survival after N losses</div>
+  <div class="card">
+    <canvas id="c-survival" height="180"></canvas>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     PAGE 4 — EQUITY CURVE SIMULATOR
+════════════════════════════════════════════════════════════ -->
+<div id="equity" class="page">
+  <div class="grid2" style="margin-bottom:16px">
+    <div class="card gold-accent">
+      <div class="card-title">Simulation parameters</div>
+      <div class="field">
+        <div class="field-row"><label>Starting capital (₹)</label><span class="field-val" id="e-acc-v">₹50,000</span></div>
+        <input type="range" min="10000" max="500000" step="5000" value="50000" id="e-acc" oninput="calcEq()">
+      </div>
+      <div class="field">
+        <div class="field-row"><label>Risk per trade (%)</label><span class="field-val" id="e-rp-v">1.0%</span></div>
+        <input type="range" min="0.25" max="5" step="0.25" value="1" id="e-rp" oninput="calcEq()">
+      </div>
+      <div class="field">
+        <div class="field-row"><label>Win rate (%)</label><span class="field-val" id="e-wr-v">50%</span></div>
+        <input type="range" min="25" max="75" step="5" value="50" id="e-wr" oninput="calcEq()">
+      </div>
+      <div class="field">
+        <div class="field-row"><label>RR ratio (1 : X)</label><span class="field-val" id="e-rr-v">1 : 2.0</span></div>
+        <input type="range" min="0.5" max="5" step="0.5" value="2" id="e-rr" oninput="calcEq()">
+      </div>
+      <div class="field">
+        <div class="field-row"><label>Number of trades</label><span class="field-val" id="e-n-v">200</span></div>
+        <input type="range" min="50" max="500" step="50" value="200" id="e-n" oninput="calcEq()">
+      </div>
+      <div class="field">
+        <div class="field-row"><label>Simulations to run</label><span class="field-val" id="e-sims-v">3 paths</span></div>
+        <input type="range" min="1" max="5" step="1" value="3" id="e-sims" oninput="calcEq()">
+      </div>
+      <button class="btn btn-gold" onclick="calcEq()" style="width:100%;margin-top:8px;justify-content:center">Re-run simulation</button>
+    </div>
+    <div>
+      <div class="grid2" style="margin-bottom:12px">
+        <div class="stat-card gold"><div class="stat-label">Expected value / trade</div><div class="stat-value" id="e-ev">—</div><div class="stat-sub" id="e-ev-sub">—</div></div>
+        <div class="stat-card"><div class="stat-label">Theoretical final</div><div class="stat-value" id="e-theory">—</div><div class="stat-sub">compounded edge</div></div>
+        <div class="stat-card green"><div class="stat-label">Best sim result</div><div class="stat-value" id="e-best">—</div><div class="stat-sub" id="e-best-sub">—</div></div>
+        <div class="stat-card red"><div class="stat-label">Worst sim result</div><div class="stat-value" id="e-worst">—</div><div class="stat-sub" id="e-worst-sub">—</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Expected value insight</div>
+        <div id="e-insight" style="font-size:13px;line-height:1.7;color:var(--muted)"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title" style="margin-bottom:8px">Simulated equity paths</div>
+    <div class="legend" id="e-legend"></div>
+    <canvas id="c-eq" height="260"></canvas>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     PAGE 5 — DRAWDOWN CALCULATOR
+════════════════════════════════════════════════════════════ -->
+<div id="dd" class="page">
+  <div class="grid2" style="margin-bottom:16px">
+    <div class="card gold-accent">
+      <div class="card-title">Drawdown parameters</div>
+      <div class="field">
+        <div class="field-row"><label>Account size (₹)</label><span class="field-val" id="dd-acc-v">₹50,000</span></div>
+        <input type="range" min="10000" max="500000" step="5000" value="50000" id="dd-acc" oninput="calcDD()">
+      </div>
+      <div class="field">
+        <div class="field-row"><label>Drawdown (%)</label><span class="field-val" id="dd-pct-v">20%</span></div>
+        <input type="range" min="1" max="80" step="1" value="20" id="dd-pct" oninput="calcDD()">
+      </div>
+    </div>
+    <div>
+      <div class="grid2" style="margin-bottom:12px">
+        <div class="stat-card red"><div class="stat-label">Loss amount (₹)</div><div class="stat-value" id="dd-loss">₹10,000</div><div class="stat-sub">from peak</div></div>
+        <div class="stat-card"><div class="stat-label">Remaining balance</div><div class="stat-value" id="dd-rem">₹40,000</div><div class="stat-sub">after drawdown</div></div>
+        <div class="stat-card gold"><div class="stat-label">Recovery needed (%)</div><div class="stat-value" id="dd-rec-pct">25.0%</div><div class="stat-sub">on remaining balance</div></div>
+        <div class="stat-card blue"><div class="stat-label">Recovery amount (₹)</div><div class="stat-value" id="dd-rec-inr">₹10,000</div><div class="stat-sub">needed to break even</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">The asymmetry of loss</div>
+        <div id="dd-asymmetry" style="font-size:13px;line-height:1.7;color:var(--muted)"></div>
+      </div>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">Recovery % needed vs drawdown %</div>
+      <canvas id="c-dd" height="200"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-title">Complete drawdown table</div>
+      <table class="tbl" id="dd-tbl"></table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     PAGE 6 — PROP FIRM TRACKER
+════════════════════════════════════════════════════════════ -->
+<div id="prop" class="page">
+  <div class="grid2" style="margin-bottom:16px">
+    <div class="card gold-accent">
+      <div class="card-title">Challenge parameters</div>
+      <div class="field">
+        <div class="field-row"><label>Account size (₹)</label><span class="field-val" id="pf-acc-v">₹5,00,000</span></div>
+        <input type="range" min="50000" max="2000000" step="50000" value="500000" id="pf-acc" oninput="calcProp()">
+      </div>
+      <div class="field">
+        <div class="field-row"><label>Profit target (%)</label><span class="field-val" id="pf-pt-v">10%</span></div>
+        <input type="range" min="5" max="20" step="1" value="10" id="pf-pt" oninput="calcProp()">
+      </div>
+      <div class="field">
+        <div class="field-row"><label>Max daily loss (%)</label><span class="field-val" id="pf-dll-v">5%</span></div>
+        <input type="range" min="1" max="10" step="0.5" value="5" id="pf-dll" oninput="calcProp()">
+      </div>
+      <div class="field">
+        <div class="field-row"><label>Max total drawdown (%)</label><span class="field-val" id="pf-mdd-v">10%</span></div>
+        <input type="range" min="5" max="20" step="1" value="10" id="pf-mdd" oninput="calcProp()">
+      </div>
+      <div class="field">
+        <div class="field-row"><label>Min trading days</label><span class="field-val" id="pf-mtd-v">10 days</span></div>
+        <input type="range" min="5" max="30" step="1" value="10" id="pf-mtd" oninput="calcProp()">
+      </div>
+      <div class="field">
+        <div class="field-row"><label>Risk per trade (%)</label><span class="field-val" id="pf-rp-v">1.0%</span></div>
+        <input type="range" min="0.25" max="3" step="0.25" value="1" id="pf-rp" oninput="calcProp()">
+      </div>
+      <div class="field">
+        <div class="field-row"><label>Win rate (%)</label><span class="field-val" id="pf-wr-v">50%</span></div>
+        <input type="range" min="30" max="70" step="5" value="50" id="pf-wr" oninput="calcProp()">
+      </div>
+      <div class="field">
+        <div class="field-row"><label>RR ratio (1 : X)</label><span class="field-val" id="pf-rr-v">1 : 2.0</span></div>
+        <input type="range" min="1" max="5" step="0.5" value="2" id="pf-rr" oninput="calcProp()">
+      </div>
+    </div>
+    <div>
+      <div class="grid2" style="margin-bottom:12px">
+        <div class="stat-card gold"><div class="stat-label">Profit target (₹)</div><div class="stat-value" id="pf-pt-inr">₹50,000</div></div>
+        <div class="stat-card red"><div class="stat-label">Daily loss limit (₹)</div><div class="stat-value" id="pf-dll-inr">₹25,000</div></div>
+        <div class="stat-card red"><div class="stat-label">Max drawdown (₹)</div><div class="stat-value" id="pf-mdd-inr">₹50,000</div></div>
+        <div class="stat-card blue"><div class="stat-label">Risk per trade (₹)</div><div class="stat-value" id="pf-rpt-inr">₹5,000</div></div>
+      </div>
+      <div class="card" style="margin-bottom:12px">
+        <div class="card-title">Challenge feasibility</div>
+        <div id="pf-feasibility"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Safe daily gain to reach target</div>
+        <div id="pf-plan"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Challenge path simulation</div>
+    <canvas id="c-prop" height="220"></canvas>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     PAGE 7 — PRE-SESSION CHECKLIST
+════════════════════════════════════════════════════════════ -->
+<div id="checklist" class="page">
+  <div class="grid2">
+    <div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-title">Today's trading parameters</div>
+        <div class="field">
+          <label>Account balance (₹)</label>
+          <input type="number" id="cl-acc" value="50000" placeholder="Enter balance" oninput="calcChecklist()">
+        </div>
+        <div class="field">
+          <label>Daily loss limit you accept (₹)</label>
+          <input type="number" id="cl-dll" placeholder="e.g. 1500" oninput="calcChecklist()">
+        </div>
+        <div class="field">
+          <label>Today's directional bias</label>
+          <select id="cl-bias" onchange="calcChecklist()">
+            <option value="">-- select --</option>
+            <option>Bullish on EUR/USD</option>
+            <option>Bearish on EUR/USD</option>
+            <option>Bullish on GBP/USD</option>
+            <option>Bearish on GBP/USD</option>
+            <option>Bullish on Gold</option>
+            <option>Bearish on Gold</option>
+            <option>Bullish on BTC</option>
+            <option>Bearish on BTC</option>
+            <option>No clear bias — sit out</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>One setup I am looking for today</label>
+          <input type="text" id="cl-setup" placeholder="e.g. Demand zone entry on 4H OB" oninput="calcChecklist()">
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Readiness score</div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+          <span style="font-family:var(--mono);font-size:26px;font-weight:700;color:var(--gold)" id="cl-score-txt">0 / 15</span>
+          <span class="badge a" id="cl-verdict">NOT READY</span>
+        </div>
+        <div class="pbar"><div class="pbar-fill" id="cl-bar" style="width:0%;background:var(--red)"></div></div>
+        <div style="font-size:12px;color:var(--muted);margin-top:8px;font-family:var(--sans)" id="cl-msg">Complete all items before opening a single chart.</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Pre-session checklist — check each item</div>
+      <div id="cl-items"></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script>
+// ── global state ─────────────────────────────────────────────────────────
+let CURRENCY = 'INR';   // 'INR' | 'USD'
+let LEVERAGE  = 100;
+let USD_RATE  = 84;
+
+// Contract sizes (notional per 1 standard lot in USD)
+const CONTRACT = {forex:100000, gold:10000, btc:10, indices:10, custom:100000};
+// Approximate current prices in USD (used for margin calc)
+const PRICE_USD = {forex:1.08, gold:2350, btc:65000, indices:18000, custom:1};
+
+// ── format helpers ────────────────────────────────────────────────────────
+function toDisplay(inr){ return CURRENCY==='USD' ? inr/USD_RATE : inr; }
+function fromDisplay(v){ return CURRENCY==='USD' ? v*USD_RATE : v; }
+function sym(){ return CURRENCY==='USD' ? '$' : '₹'; }
+function fmt(inrVal, d=0){
+  if(inrVal===undefined||isNaN(inrVal)) return sym()+'0';
+  const v = toDisplay(inrVal);
+  if(CURRENCY==='USD'){
+    return '$'+v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:Math.max(d,2)});
+  }
+  return '₹'+Math.round(v).toLocaleString('en-IN');
+}
+const fmtPct=(n,d=1)=>(n>=0?'+':'')+n.toFixed(d)+'%';
+const fmtLot=(n)=>n.toFixed(2);
+const C = {
+  gold:'#f5a623', goldDim:'rgba(245,166,35,.12)',
+  green:'#00d97e', greenDim:'rgba(0,217,126,.12)',
+  red:'#ff4757',  redDim:'rgba(255,71,87,.12)',
+  blue:'#3b82f6', blueDim:'rgba(59,130,246,.12)',
+  muted:'#6b7394', border:'#2a2f3e', text:'#e8eaf0', bg3:'#1a1e27'
+};
+const chartBase = () => ({
+  plugins:{legend:{display:false},tooltip:{callbacks:{label:i=>i.formattedValue},
+    backgroundColor:'#13161c',titleColor:'#e8eaf0',bodyColor:'#6b7394',borderColor:'#2a2f3e',borderWidth:1}},
+  scales:{x:{grid:{color:'rgba(42,47,62,.6)'},ticks:{color:C.muted,font:{size:10,family:"'JetBrains Mono'"}}},
+          y:{grid:{color:'rgba(42,47,62,.6)'},ticks:{color:C.muted,font:{size:10,family:"'JetBrains Mono'"}}}}
+});
+const charts = {};
+function mkChart(id,type,data,opts){
+  if(charts[id]) charts[id].destroy();
+  const ctx=document.getElementById(id)?.getContext('2d');
+  if(!ctx) return;
+  charts[id]=new Chart(ctx,{type,data,options:{...chartBase(),...opts}});
+}
+
+// ── currency / leverage setters ───────────────────────────────────────────
+function setCurrency(c){
+  CURRENCY=c;
+  document.getElementById('btn-inr').classList.toggle('active',c==='INR');
+  document.getElementById('btn-usd').classList.toggle('active',c==='USD');
+  document.getElementById('cur-mode-label').textContent=c==='INR'?'all values in ₹':'all values in $';
+  updateLevInfo();
+  refreshAll();
+}
+function setLeverage(v){
+  LEVERAGE=+v;
+  updateLevInfo();
+  calcPos();
+}
+function setUsdRate(v){
+  USD_RATE=+v||84;
+  updateLevInfo();
+  refreshAll();
+}
+function updateLevInfo(){
+  const pct=(1/LEVERAGE*100).toFixed(LEVERAGE>=100?2:1);
+  document.getElementById('lev-info').innerHTML=`Margin: <span>${pct}%</span> of position`;
+  // margin for 1 standard forex lot
+  const marginUSD = 100000*1.08/LEVERAGE;
+  const marginDisplay = CURRENCY==='INR' ? marginUSD*USD_RATE : marginUSD;
+  const symStr = CURRENCY==='INR'?'₹':'$';
+  document.getElementById('margin-1lot').textContent=symStr+Math.round(marginDisplay).toLocaleString('en-IN');
+}
+function refreshAll(){
+  calcPos();
+  calcRR();
+  calcDash();
+  calcDD();
+  calcProp();
+  // equity uses Chart so only refresh if active
+  try{ calcEq(); }catch(e){}
+}
+
+// ── nav ──────────────────────────────────────────────────────────────────
+function showPage(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.ntab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ═══════════════════════════════════════════════════════════
+// PAGE 1 — POSITION SIZE (with leverage + margin)
+// ═══════════════════════════════════════════════════════════
+const PIP_VALUES_INR = {forex:850, gold:7500, btc:700, indices:1800, custom:850};
+function calcPos(){
+  const acc   = +document.getElementById('p-acc').value;
+  const rp    = +document.getElementById('p-rp').value;
+  const inst  = document.getElementById('p-inst').value;
+  const sl    = +document.getElementById('p-sl').value;
+  const pvSlider = +document.getElementById('p-pv').value;
+  const tp    = +document.getElementById('p-tp').value;
+  const rrTarget = +document.getElementById('p-rr-t').value;
+
+  // pip value in INR, adjusted for current USD/INR
+  const pvBaseINR = inst==='custom' ? pvSlider : PIP_VALUES_INR[inst];
+  const pvINR = pvBaseINR * (USD_RATE/84);
+
+  // display labels
+  document.getElementById('p-acc-v').textContent  = fmt(acc);
+  document.getElementById('p-rp-v').textContent   = rp.toFixed(2)+'%';
+  document.getElementById('p-sl-v').textContent   = sl+' pips';
+  document.getElementById('p-pv-v').textContent   = fmt(pvSlider);
+  document.getElementById('p-tp-v').textContent   = tp+' pips';
+  document.getElementById('p-rr-v').textContent   = '1 : '+rrTarget.toFixed(1);
+  document.getElementById('p-pv-field').style.display = inst==='custom' ? '' : 'block';
+
+  // core calcs (all in INR internally)
+  const maxRiskINR  = acc * rp / 100;
+  const riskPerLot  = sl * pvINR;
+  const lotSize     = riskPerLot > 0 ? maxRiskINR / riskPerLot : 0;
+  const profitINR   = lotSize * tp * pvINR;
+  const rr          = maxRiskINR > 0 ? profitINR / maxRiskINR : 0;
+
+  document.getElementById('p-lot').textContent     = fmtLot(lotSize);
+  document.getElementById('p-lot-sub').textContent = '= '+(lotSize*10).toFixed(1)+' mini / '+(lotSize*100).toFixed(0)+' micro';
+  document.getElementById('p-mrisk').textContent   = fmt(maxRiskINR);
+  document.getElementById('p-profit').textContent  = fmt(profitINR);
+  document.getElementById('p-tp-sub').textContent  = 'at '+tp+' pip target';
+  document.getElementById('p-rr-res').textContent  = '1 : '+rr.toFixed(1);
+  document.getElementById('p-rr-badge').innerHTML  = rr>=2?'<span class="badge g">GOOD RR</span>':rr>=1?'<span class="badge a">ACCEPTABLE</span>':'<span class="badge r">POOR RR</span>';
+  document.getElementById('p-rpip').textContent    = sl+' pips × '+fmtLot(lotSize)+' lots';
+  document.getElementById('p-vpip').textContent    = fmt(pvINR)+' / pip / std lot';
+  document.getElementById('p-micro').textContent   = (lotSize*100).toFixed(0)+' micro lots (0.01)';
+  document.getElementById('p-mini').textContent    = (lotSize*10).toFixed(1)+' mini lots (0.10)';
+  document.getElementById('p-f1').innerHTML  = `= ${fmt(acc)} × ${rp}% = <strong style="color:var(--gold)">${fmt(maxRiskINR)}</strong>`;
+  document.getElementById('p-f2').innerHTML  = `= ${fmt(maxRiskINR)} ÷ (${sl} × ${fmt(pvINR,2)}) = `;
+  document.getElementById('p-f2r').textContent = fmtLot(lotSize)+' lots';
+
+  // ── leverage & margin calculations ──
+  const priceUSD     = PRICE_USD[inst] || 1;
+  const contractUSD  = CONTRACT[inst]  || 100000;
+  const contractValUSD  = lotSize * contractUSD * (inst==='forex'? priceUSD : priceUSD);
+  const contractValINR  = contractValUSD * USD_RATE;
+  const marginPerLotUSD = contractUSD * (inst==='forex'? priceUSD : priceUSD) / LEVERAGE;
+  const marginPerLotINR = marginPerLotUSD * USD_RATE;
+  const myMarginINR     = lotSize * marginPerLotINR;
+  const freeMarginINR   = acc - myMarginINR;
+  const margUsagePct    = acc > 0 ? myMarginINR/acc*100 : 0;
+  const maxLotFull      = acc / marginPerLotINR;
+  const maxLot10        = acc * 0.1 / marginPerLotINR;
+
+  document.getElementById('p-lev-disp').textContent  = '1 : '+LEVERAGE;
+  document.getElementById('p-margin').textContent     = fmt(myMarginINR);
+  document.getElementById('p-margin-pct').textContent = (1/LEVERAGE*100).toFixed(2)+'% of position';
+  document.getElementById('p-maxlot').textContent     = maxLotFull.toFixed(2)+' lots';
+  document.getElementById('p-maxlot10').textContent   = maxLot10.toFixed(2)+' lots';
+  document.getElementById('p-contract').textContent   = fmt(contractValINR);
+  document.getElementById('p-mpl').textContent        = fmt(marginPerLotINR);
+  document.getElementById('p-mymargin').textContent   = fmt(myMarginINR);
+  const fmColor = freeMarginINR < myMarginINR ? 'color:var(--red)' : 'color:var(--green)';
+  document.getElementById('p-freemargin').innerHTML   = `<span style="${fmColor}">${fmt(freeMarginINR)}</span>`;
+  const mpColor = margUsagePct>30?'color:var(--red)':margUsagePct>10?'color:var(--gold)':'color:var(--green)';
+  document.getElementById('p-margpct').innerHTML      = `<span style="${mpColor}">${margUsagePct.toFixed(2)}%</span>`;
+
+  updateLevInfo();
+
+  // scenario table
+  const sizes = [0.01,0.02,0.05,0.10,0.20,0.50,1.00];
+  let html = `<table class="tbl"><thead><tr><th>Lot</th><th>Risk</th><th>Risk %</th><th>Margin req.</th><th>Profit @ TP</th><th>Status</th></tr></thead><tbody>`;
+  sizes.forEach(s=>{
+    const r=s*sl*pvINR; const rPct=r/acc*100;
+    const marg=s*marginPerLotINR; const pr=s*tp*pvINR;
+    const ok=rPct<=1.5; const warn=rPct<=3&&!ok;
+    html+=`<tr>
+      <td class="a">${s.toFixed(2)}</td>
+      <td>${fmt(r)}</td>
+      <td class="${ok?'g':warn?'a':'r'}">${rPct.toFixed(2)}%</td>
+      <td class="b">${fmt(marg)}</td>
+      <td class="g">${fmt(pr)}</td>
+      <td><span class="badge ${ok?'g':warn?'a':'r'}">${ok?'SAFE':warn?'CAUTION':'HIGH'}</span></td>
+    </tr>`;
+  });
+  html+=`</tbody></table>`;
+  document.getElementById('p-scenarios').innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════════════════
+// PAGE 2 — RR ANALYSER
+// ═══════════════════════════════════════════════════════════
+function calcRR(){
+  const wr=+document.getElementById('r-wr').value/100;
+  const rr=+document.getElementById('r-rr').value;
+  const rpt=+document.getElementById('r-rpt').value;
+  const tpw=+document.getElementById('r-tpw').value;
+  document.getElementById('r-wr-v').textContent=Math.round(wr*100)+'%';
+  document.getElementById('r-rr-v').textContent='1 : '+rr.toFixed(1);
+  document.getElementById('r-rpt-v').textContent=fmt(rpt);
+  document.getElementById('r-tpw-v').textContent=tpw+' trades';
+  const ev=wr*(rpt*rr)-(1-wr)*rpt;
+  const beWR=1/(1+rr);
+  const wkly=ev*tpw*4; // per month actually
+  const mthly=ev*tpw*4;
+  const profitPct=ev/rpt*100;
+  document.getElementById('r-ev').textContent=(ev>=0?'+':'')+fmt(Math.abs(ev))+(ev<0?' loss':'');
+  document.getElementById('r-ev').className='stat-value '+(ev>=0?'green':'red');
+  document.getElementById('r-ev-sub').textContent=(profitPct>=0?'+':'')+profitPct.toFixed(1)+'% of risk per trade';
+  document.getElementById('r-be').textContent=(beWR*100).toFixed(1)+'%';
+  document.getElementById('r-be-sub').textContent=wr>beWR?'You exceed break-even':'You are below break-even';
+  document.getElementById('r-wkly').textContent=(ev>=0?'+':'')+fmt(ev*tpw);
+  document.getElementById('r-wkly').className='stat-value '+(ev>=0?'green':'red');
+  document.getElementById('r-mthly').textContent=(ev>=0?'+':'')+fmt(mthly);
+  document.getElementById('r-mthly').className='stat-value '+(ev>=0?'green':'red');
+  const ass=document.getElementById('r-assessment');
+  if(ev>0){
+    ass.innerHTML=`<div class="badge g" style="margin-bottom:8px">POSITIVE EDGE</div><div style="font-size:13px;color:var(--muted);line-height:1.7">At <strong style="color:var(--text)">${Math.round(wr*100)}% win rate</strong> with <strong style="color:var(--text)">1:${rr.toFixed(1)} RR</strong>, your system has a positive expected value of <strong style="color:var(--green)">${fmt(ev)} per trade</strong>. You need to win at least <strong style="color:var(--text)">${(beWR*100).toFixed(0)}%</strong> to break even — and you exceed that by <strong style="color:var(--green)">${((wr-beWR)*100).toFixed(0)} percentage points</strong>.</div>`;
+  } else {
+    ass.innerHTML=`<div class="badge r" style="margin-bottom:8px">NEGATIVE EDGE</div><div style="font-size:13px;color:var(--muted);line-height:1.7">This combination of <strong style="color:var(--text)">${Math.round(wr*100)}% win rate</strong> with <strong style="color:var(--text)">1:${rr.toFixed(1)} RR</strong> loses money over time. You need to win at least <strong style="color:var(--red)">${(beWR*100).toFixed(0)}%</strong> to break even — but you are at ${Math.round(wr*100)}%. Improve win rate or increase your RR ratio.</div>`;
+  }
+  const rrs=[0.5,1,1.5,2,2.5,3,3.5,4,5];
+  const beVals=rrs.map(r=>+(1/(1+r)*100).toFixed(1));
+  mkChart('c-be','bar',
+    {labels:rrs.map(r=>'1:'+r),datasets:[{data:beVals,backgroundColor:beVals.map(v=>v<=35?C.green:v<=50?C.gold:C.red),borderRadius:3,borderSkipped:false}]},
+    {plugins:{legend:{display:false},tooltip:{callbacks:{label:i=>'Need '+i.formattedValue+'% wins'}}},
+     scales:{x:{grid:{color:'rgba(42,47,62,.5)'},ticks:{color:C.muted,font:{size:10,family:"'JetBrains Mono'"}}},
+             y:{min:0,max:70,grid:{color:'rgba(42,47,62,.5)'},ticks:{color:C.muted,font:{size:10,family:"'JetBrains Mono'"},callback:v=>v+'%'}}}}
+  );
+  const wrs=[30,35,40,45,50,55,60];
+  const rrsCols=[1,1.5,2,2.5,3,4];
+  let mat=`<table class="tbl" style="font-size:11px"><thead><tr><th>WR↓ / RR→</th>`;
+  rrsCols.forEach(r=>mat+=`<th>1:${r}</th>`);
+  mat+=`</tr></thead><tbody>`;
+  wrs.forEach(w=>{
+    mat+=`<tr><td class="a">${w}%</td>`;
+    rrsCols.forEach(r=>{
+      const e=(w/100)*(r)-(1-w/100);
+      mat+=`<td class="${e>0?'g':'r'}">${e>=0?'+':''}${(e*100).toFixed(0)}%</td>`;
+    });
+    mat+=`</tr>`;
+  });
+  mat+=`</tbody></table>`;
+  document.getElementById('r-matrix').innerHTML=mat;
+  const combos=[];
+  for(let w=30;w<=65;w+=5) for(let r=1;r<=5;r+=0.5){
+    const e=(w/100)*r-(1-w/100);
+    if(e>=0.2) combos.push({w,r,e});
+  }
+  combos.sort((a,b)=>b.e-a.e);
+  let tbl=`<thead><tr><th>Win rate</th><th>RR ratio</th><th>EV per 1R risk</th><th>Weekly (5 trades)</th><th>Rating</th></tr></thead><tbody>`;
+  combos.slice(0,10).forEach(c=>{
+    const rating=c.e>0.6?'EXCELLENT':c.e>0.4?'GREAT':c.e>0.2?'GOOD':'OK';
+    const rc=c.e>0.6?'g':c.e>0.4?'g':'a';
+    tbl+=`<tr><td>${c.w}%</td><td class="a">1 : ${c.r.toFixed(1)}</td><td class="g">+${(c.e*100).toFixed(0)}%</td><td class="g">${fmt(c.e*rpt*5)}</td><td><span class="badge ${rc}">${rating}</span></td></tr>`;
+  });
+  tbl+=`</tbody>`;
+  document.getElementById('r-combos').innerHTML=tbl;
+}
+
+// ═══════════════════════════════════════════════════════════
+// PAGE 3 — DASHBOARD
+// ═══════════════════════════════════════════════════════════
+function calcDash(){
+  const acc=+document.getElementById('d-acc').value;
+  const dll=+document.getElementById('d-dll').value;
+  const mxt=+document.getElementById('d-mxt').value;
+  const rp=+document.getElementById('d-rp').value;
+  const mdd=+document.getElementById('d-mdd').value;
+  document.getElementById('d-acc-v').textContent=fmt(acc);
+  document.getElementById('d-dll-v').textContent=dll.toFixed(1)+'%';
+  document.getElementById('d-mxt-v').textContent=mxt+' trades';
+  document.getElementById('d-rp-v').textContent=rp.toFixed(2)+'%';
+  document.getElementById('d-mdd-v').textContent=mdd.toFixed(1)+'%';
+  const dllInr=acc*dll/100;
+  const rptInr=acc*rp/100;
+  const tradesToDll=Math.floor(dllInr/rptInr);
+  const mddInr=acc*mdd/100;
+  document.getElementById('d-dll-inr').textContent=fmt(dllInr);
+  document.getElementById('d-rpt-inr').textContent=fmt(rptInr);
+  document.getElementById('d-trades-dll').textContent=tradesToDll;
+  document.getElementById('d-mdd-inr').textContent=fmt(mddInr);
+  const streakData=[];
+  let bal=acc;
+  for(let i=0;i<=10;i++){streakData.push(bal);bal*=(1-rp/100);}
+  mkChart('c-loss-streak','line',
+    {labels:streakData.map((_,i)=>i===0?'Start':'-'+i),
+     datasets:[{data:streakData,borderColor:C.red,backgroundColor:'rgba(255,71,87,.06)',fill:true,borderWidth:2,pointRadius:3,pointBackgroundColor:C.red,tension:.3},
+               {data:Array(11).fill(acc*(1-dll/100)),borderColor:C.gold,borderWidth:1,borderDash:[4,3],pointRadius:0,label:'DLL'}]},
+    {plugins:{legend:{display:false},tooltip:{callbacks:{label:i=>fmt(i.raw)}}},
+     scales:{x:{grid:{color:'rgba(42,47,62,.5)'},ticks:{color:C.muted,font:{size:10,family:"'JetBrains Mono'"}}},
+             y:{grid:{color:'rgba(42,47,62,.5)'},ticks:{color:C.muted,font:{size:10,family:"'JetBrains Mono'"},callback:v=>fmt(v)}}}}
+  );
+  const thresholds=[1,2,3,5,10,15,20];
+  let ladder=`<thead><tr><th>Consecutive losses</th><th>Balance after (₹)</th><th>Drawdown %</th><th>Status</th></tr></thead><tbody>`;
+  thresholds.forEach(n=>{
+    const b=acc*Math.pow(1-rp/100,n);
+    const d=(acc-b)/acc*100;
+    const status=d<dll?'OK':d<mdd?'AT DLL':'BREACH';
+    const sc=d<dll?'g':d<mdd?'a':'r';
+    ladder+=`<tr><td class="a">${n}</td><td>${fmt(b)}</td><td class="${d<dll?'g':d<mdd?'a':'r'}">${d.toFixed(1)}%</td><td><span class="badge ${sc}">${status}</span></td></tr>`;
+  });
+  ladder+=`</tbody>`;
+  document.getElementById('d-ladder').innerHTML=ladder;
+  const risks=[0.5,1,1.5,2,2.5,3,4,5];
+  const survived=risks.map(r=>{let b=acc;for(let i=0;i<10;i++)b*=(1-r/100);return+(b/acc*100).toFixed(1);});
+  mkChart('c-survival','bar',
+    {labels:risks.map(r=>r+'%'),datasets:[{data:survived,backgroundColor:survived.map(v=>v>90?C.green:v>75?C.gold:C.red),borderRadius:3}]},
+    {plugins:{legend:{display:false},tooltip:{callbacks:{label:i=>i.formattedValue+'% remaining after 10 losses'}}},
+     scales:{x:{grid:{color:'rgba(42,47,62,.5)'},ticks:{color:C.muted,font:{size:10,family:"'JetBrains Mono'"}}},
+             y:{min:0,max:100,grid:{color:'rgba(42,47,62,.5)'},ticks:{color:C.muted,font:{size:10,family:"'JetBrains Mono'"},callback:v=>v+'%'}}}}
+  );
+}
+
+// ═══════════════════════════════════════════════════════════
+// PAGE 4 — EQUITY SIMULATOR
+// ═══════════════════════════════════════════════════════════
+const EQ_COLORS=[C.green,'#f5a623','#3b82f6','#a78bfa','#fb7185'];
+function calcEq(){
+  const acc=+document.getElementById('e-acc').value;
+  const rp=+document.getElementById('e-rp').value/100;
+  const wr=+document.getElementById('e-wr').value/100;
+  const rr=+document.getElementById('e-rr').value;
+  const n=+document.getElementById('e-n').value;
+  const sims=+document.getElementById('e-sims').value;
+  document.getElementById('e-acc-v').textContent=fmt(acc);
+  document.getElementById('e-rp-v').textContent=(rp*100).toFixed(2)+'%';
+  document.getElementById('e-wr-v').textContent=Math.round(wr*100)+'%';
+  document.getElementById('e-rr-v').textContent='1 : '+rr.toFixed(1);
+  document.getElementById('e-n-v').textContent=n;
+  document.getElementById('e-sims-v').textContent=sims+(sims===1?' path':' paths');
+  const ev=wr*rr*rp-(1-wr)*rp;
+  const theory=acc*Math.pow(1+ev,n);
+  document.getElementById('e-ev').textContent=(ev>=0?'+':'')+fmt(Math.abs(ev))+(ev<0?' loss':'');
+  document.getElementById('e-ev').className='stat-value '+(ev>=0?'green':'red');
+  document.getElementById('e-ev-sub').textContent=(ev/rp*100>=0?'+':'')+(+(ev/rp*100).toFixed(1))+'% of risk per trade';
+  document.getElementById('e-theory').textContent=fmt(theory);
+  const paths=[];
+  for(let s=0;s<sims;s++){
+    let bal=acc; const path=[acc];
+    for(let i=0;i<n;i++){bal=Math.random()<wr?bal*(1+rp*rr):bal*(1-rp);path.push(Math.max(0,bal));}
+    paths.push(path);
+  }
+  const finals=paths.map(p=>p[p.length-1]);
+  const best=Math.max(...finals), worst=Math.min(...finals);
+  document.getElementById('e-best').textContent=fmt(best);
+  document.getElementById('e-best-sub').textContent=fmtPct((best-acc)/acc*100)+' return';
+  document.getElementById('e-worst').textContent=fmt(worst);
+  document.getElementById('e-worst-sub').textContent=fmtPct((worst-acc)/acc*100)+' return';
+  const ins=document.getElementById('e-insight');
+  if(ev>0) ins.innerHTML=`With a <strong style="color:var(--text)">${Math.round(wr*100)}% win rate</strong> and <strong style="color:var(--text)">1:${rr.toFixed(1)} RR</strong> at <strong style="color:var(--text)">${(rp*100).toFixed(1)}% risk</strong>, your edge compounds to an expected <strong style="color:var(--green)">${fmtPct((theory-acc)/acc*100)}</strong> over ${n} trades. Each simulation shows a different path — they all converge toward the theoretical value over time. Variance is normal; trust the process.`;
+  else ins.innerHTML=`<strong style="color:var(--red)">Negative edge.</strong> This system loses money over time. Improve your win rate or RR ratio before trading real capital.`;
+  mkChart('c-eq','line',{
+    labels:Array.from({length:n+1},(_,i)=>i%Math.max(1,Math.round(n/10))===0?i:''),
+    datasets:[
+      ...paths.map((p,i)=>({data:p,borderColor:EQ_COLORS[i%EQ_COLORS.length],backgroundColor:'transparent',borderWidth:1.5,pointRadius:0,tension:.3})),
+      {data:Array(n+1).fill(acc),borderColor:'rgba(255,71,87,.5)',borderWidth:1,borderDash:[4,3],pointRadius:0}
+    ]},
+    {plugins:{legend:{display:false},tooltip:{callbacks:{label:i=>fmt(i.raw)}}},
+     scales:{x:{grid:{color:'rgba(42,47,62,.5)'},ticks:{color:C.muted,font:{size:10,family:"'JetBrains Mono'"}}},
+             y:{grid:{color:'rgba(42,47,62,.5)'},ticks:{color:C.muted,font:{size:10,family:"'JetBrains Mono'"},callback:v=>fmt(v)}}}}
+  );
+  const leg=document.getElementById('e-legend');
+  leg.innerHTML=paths.map((_,i)=>`<span><span class="legend-dot" style="background:${EQ_COLORS[i%EQ_COLORS.length]}"></span>Sim ${i+1}: ${fmt(finals[i])}</span>`).join('')+`<span><span class="legend-dot" style="background:rgba(255,71,87,.5)"></span>Start</span>`;
+}
+
+// ═══════════════════════════════════════════════════════════
+// PAGE 5 — DRAWDOWN
+// ═══════════════════════════════════════════════════════════
+function calcDD(){
+  const acc=+document.getElementById('dd-acc').value;
+  const dd=+document.getElementById('dd-pct').value;
+  document.getElementById('dd-acc-v').textContent=fmt(acc);
+  document.getElementById('dd-pct-v').textContent=dd+'%';
+  const loss=acc*dd/100;
+  const rem=acc-loss;
+  const recPct=(1/(1-dd/100)-1)*100;
+  const recInr=rem*recPct/100;
+  document.getElementById('dd-loss').textContent=fmt(loss);
+  document.getElementById('dd-rem').textContent=fmt(rem);
+  document.getElementById('dd-rec-pct').textContent=recPct.toFixed(1)+'%';
+  document.getElementById('dd-rec-inr').textContent=fmt(recInr);
+  const asy=document.getElementById('dd-asymmetry');
+  asy.innerHTML=`You lost <strong style="color:var(--red)">${dd}%</strong> (${fmt(loss)}) of your account. Your balance is now <strong style="color:var(--text)">${fmt(rem)}</strong>. To recover to the original <strong style="color:var(--text)">${fmt(acc)}</strong>, you need a <strong style="color:var(--gold)">${recPct.toFixed(1)}% gain</strong> on your reduced balance — that is ${(recPct-dd).toFixed(1)} percentage points more than what you lost. This asymmetry grows exponentially: a 50% loss needs a 100% gain to recover.`;
+  const dds=[5,10,15,20,25,30,40,50,60,70,80];
+  const recVals=dds.map(d=>+((1/(1-d/100)-1)*100).toFixed(1));
+  mkChart('c-dd','bar',
+    {labels:dds.map(d=>'-'+d+'%'),datasets:[{data:recVals,backgroundColor:dds.map(d=>d<=15?C.gold:d<=35?C.red:'#7a1520'),borderRadius:3}]},
+    {plugins:{legend:{display:false},tooltip:{callbacks:{label:i=>'+'+i.formattedValue+'% to recover'}}},
+     scales:{x:{grid:{color:'rgba(42,47,62,.5)'},ticks:{color:C.muted,font:{size:10,family:"'JetBrains Mono'"}}},
+             y:{grid:{color:'rgba(42,47,62,.5)'},ticks:{color:C.muted,font:{size:10,family:"'JetBrains Mono'"},callback:v=>'+'+v+'%'}}}}
+  );
+  let tbl=`<thead><tr><th>Drawdown</th><th>Balance (₹)</th><th>Recovery needed</th><th>Extra vs loss</th></tr></thead><tbody>`;
+  dds.forEach(d=>{
+    const r=(1/(1-d/100)-1)*100;
+    const b=acc*(1-d/100);
+    const extra=r-d;
+    tbl+=`<tr><td class="r">-${d}%</td><td>${fmt(b)}</td><td class="${d<=15?'a':'r'}">+${r.toFixed(1)}%</td><td class="r">+${extra.toFixed(1)}%</td></tr>`;
+  });
+  tbl+=`</tbody>`;
+  document.getElementById('dd-tbl').innerHTML=tbl;
+}
+
+// ═══════════════════════════════════════════════════════════
+// PAGE 6 — PROP FIRM
+// ═══════════════════════════════════════════════════════════
+function calcProp(){
+  const acc=+document.getElementById('pf-acc').value;
+  const pt=+document.getElementById('pf-pt').value;
+  const dll=+document.getElementById('pf-dll').value;
+  const mdd=+document.getElementById('pf-mdd').value;
+  const mtd=+document.getElementById('pf-mtd').value;
+  const rp=+document.getElementById('pf-rp').value;
+  const wr=+document.getElementById('pf-wr').value/100;
+  const rr=+document.getElementById('pf-rr').value;
+  document.getElementById('pf-acc-v').textContent=fmt(acc);
+  document.getElementById('pf-pt-v').textContent=pt+'%';
+  document.getElementById('pf-dll-v').textContent=dll+'%';
+  document.getElementById('pf-mdd-v').textContent=mdd+'%';
+  document.getElementById('pf-mtd-v').textContent=mtd+' days';
+  document.getElementById('pf-rp-v').textContent=rp.toFixed(2)+'%';
+  document.getElementById('pf-wr-v').textContent=Math.round(wr*100)+'%';
+  document.getElementById('pf-rr-v').textContent='1 : '+rr.toFixed(1);
+  const ptInr=acc*pt/100;
+  const dllInr=acc*dll/100;
+  const mddInr=acc*mdd/100;
+  const rptInr=acc*rp/100;
+  document.getElementById('pf-pt-inr').textContent=fmt(ptInr);
+  document.getElementById('pf-dll-inr').textContent=fmt(dllInr);
+  document.getElementById('pf-mdd-inr').textContent=fmt(mddInr);
+  document.getElementById('pf-rpt-inr').textContent=fmt(rptInr);
+  const tradesToDll=Math.floor(dllInr/rptInr);
+  const tradesToMdd=Math.floor(mddInr/rptInr);
+  const ev=wr*rr*rp/100-(1-wr)*rp/100;
+  const safeDailyGain=ptInr/mtd*1.2;
+  const tradesPerDay=Math.max(1,Math.ceil(safeDailyGain/(rptInr*rr)));
+  const feas=document.getElementById('pf-feasibility');
+  const passable=ev>0 && tradesToDll>=2 && rp<=2;
+  feas.innerHTML=`
+    <div class="rrow"><span class="rl">Trades to hit DLL</span><span class="rv ${tradesToDll>=3?'g':'r'}">${tradesToDll} losses</span></div>
+    <div class="rrow"><span class="rl">Trades to breach MDD</span><span class="rv ${tradesToMdd>=8?'g':'a'}">${tradesToMdd} losses</span></div>
+    <div class="rrow"><span class="rl">Expected value</span><span class="rv ${ev>=0?'g':'r'}">${ev>=0?'+':''}${(ev*100).toFixed(2)}% per trade</span></div>
+    <div class="rrow"><span class="rl">Challenge verdict</span><span class="rv ${passable?'g':'r'}">${passable?'PASSABLE':'HIGH RISK'}</span></div>
+    <div class="rrow" style="border:none"><span class="rl">Suggested risk per trade</span><span class="rv a">${Math.min(rp,1).toFixed(2)}% (max 1%)</span></div>`;
+  const planHtml=`
+    <div class="rrow"><span class="rl">Daily gain needed</span><span class="rv a">${fmt(ptInr/mtd)} / day</span></div>
+    <div class="rrow"><span class="rl">Safe daily gain (with buffer)</span><span class="rv a">${fmt(safeDailyGain)} / day</span></div>
+    <div class="rrow"><span class="rl">Trades needed per day (at TP)</span><span class="rv">${tradesPerDay} trades</span></div>
+    <div class="rrow" style="border:none"><span class="rl">Conservative path</span><span class="rv g">${(pt/mtd).toFixed(1)}% per day = pass in ${mtd} days</span></div>`;
+  document.getElementById('pf-plan').innerHTML=planHtml;
+  let path=[acc];
+  let bal=acc;
+  for(let i=0;i<Math.max(mtd*3,60);i++){
+    if(bal<acc*(1-mdd/100)) break;
+    if(bal>=acc*(1+pt/100)) break;
+    const winsToday=Math.round(wr*tradesPerDay);
+    const lossesToday=tradesPerDay-winsToday;
+    bal+=winsToday*(rptInr*rr)-lossesToday*rptInr;
+    path.push(Math.max(0,bal));
+  }
+  mkChart('c-prop','line',{
+    labels:path.map((_,i)=>i%5===0?'Day '+i:''),
+    datasets:[
+      {data:path,borderColor:C.green,backgroundColor:'rgba(0,217,126,.06)',fill:true,borderWidth:2,pointRadius:0,tension:.4},
+      {data:Array(path.length).fill(acc*(1+pt/100)),borderColor:C.gold,borderWidth:1,borderDash:[5,3],pointRadius:0},
+      {data:Array(path.length).fill(acc*(1-mdd/100)),borderColor:C.red,borderWidth:1,borderDash:[4,3],pointRadius:0},
+    ]},
+    {plugins:{legend:{display:false},tooltip:{callbacks:{label:i=>fmt(i.raw)}}},
+     scales:{x:{grid:{color:'rgba(42,47,62,.5)'},ticks:{color:C.muted,font:{size:10,family:"'JetBrains Mono'"}}},
+             y:{grid:{color:'rgba(42,47,62,.5)'},ticks:{color:C.muted,font:{size:10,family:"'JetBrains Mono'"},callback:v=>fmt(v)}}}}
+  );
+}
+
+// ═══════════════════════════════════════════════════════════
+// PAGE 7 — CHECKLIST
+// ═══════════════════════════════════════════════════════════
+const CHECKS=[
+  {t:'Economic calendar checked — high-impact news flagged',s:1},
+  {t:'Daily bias set for each pair I plan to trade (bullish/bearish/neutral)',s:1},
+  {t:'Key S/D zones and order blocks marked on charts',s:1},
+  {t:'Specific setup identified — not vague "I will see what happens"',s:2},
+  {t:'Daily loss limit entered above and mentally accepted',s:2},
+  {t:'Position size pre-calculated for today\'s first setup',s:1},
+  {t:'Maximum trades per session confirmed',s:1},
+  {t:'I slept at least 6 hours last night',s:2},
+  {t:'I am not trading to recover yesterday\'s losses (revenge mindset)',s:2},
+  {t:'I am not stressed, angry, or emotionally disturbed right now',s:2},
+  {t:'Social media and news closed before I open the chart',s:1},
+  {t:'I will not move my stop loss further away once set',s:2},
+  {t:'If DLL is hit I will close the platform immediately — no exceptions',s:2},
+  {t:'I understand that a planned losing day is better than an unplanned winning day',s:1},
+  {t:'I am ready to wait — no setup = no trade',s:2},
+];
+const checked=new Array(CHECKS.length).fill(false);
+function renderChecklist(){
+  const cl=document.getElementById('cl-items');
+  cl.innerHTML=CHECKS.map((c,i)=>`<div class="chk-item" onclick="toggleCheck(${i})">
+    <div class="chk-box ${checked[i]?'done':''}" id="cbox-${i}">
+      <svg class="chk-tick" viewBox="0 0 10 10" fill="none" stroke="#0d0f12" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="1.5 5.5 4 8 8.5 2"/></svg>
+    </div>
+    <span class="chk-text ${checked[i]?'done':''}" id="ctxt-${i}">${c.t} <span style="font-size:10px;color:var(--faint)">[${c.s}pt]</span></span>
+  </div>`).join('');
+}
+function toggleCheck(i){
+  checked[i]=!checked[i];
+  document.getElementById('cbox-'+i).classList.toggle('done',checked[i]);
+  document.getElementById('ctxt-'+i).classList.toggle('done',checked[i]);
+  calcChecklist();
+}
+function calcChecklist(){
+  const score=CHECKS.reduce((s,c,i)=>s+(checked[i]?c.s:0),0);
+  const max=CHECKS.reduce((s,c)=>s+c.s,0);
+  const pct=score/max*100;
+  document.getElementById('cl-score-txt').textContent=score+' / '+max;
+  const fill=document.getElementById('cl-bar');
+  fill.style.width=pct+'%';
+  fill.style.background=pct>=85?C.green:pct>=60?C.gold:C.red;
+  const vrd=document.getElementById('cl-verdict');
+  let msg='',badge='';
+  if(pct>=85){msg='You are fully prepared. Open your charts and execute your plan without deviation.';badge='a READY';}
+  else if(pct>=60){msg='Almost ready. Address the unchecked items before entering any trade.';badge='r CAUTION';}
+  else{msg='Do not trade today. Too many conditions are unmet — the risk of emotional trading is very high.';badge='r NOT READY';}
+  vrd.textContent=badge.slice(2);vrd.className='badge '+badge[0];
+  document.getElementById('cl-msg').textContent=msg;
+}
+renderChecklist();
+
+// ── init ─────────────────────────────────────────────────────────────────
+updateLevInfo();
+calcPos();
+calcRR();
+calcDash();
+calcEq();
+calcDD();
+calcProp();
+
+document.querySelectorAll('.ntab').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const id=btn.getAttribute('onclick').match(/'(\w+)'/)[1];
+    if(id==='rr') calcRR();
+    if(id==='dashboard') calcDash();
+    if(id==='equity') calcEq();
+    if(id==='dd') calcDD();
+    if(id==='prop') calcProp();
+  });
+});
+</script>
+</body>
+</html>
